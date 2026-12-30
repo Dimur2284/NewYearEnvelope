@@ -4,11 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>С Новым годом!</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎄%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
+
+  /* курсор-ёлка с наклоном */
+  html, body, body * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg transform='rotate(-20 16 16)'%3E%3Cpolygon points='16,2 25,17 7,17' fill='%232f9e6e'/%3E%3Cpolygon points='16,9 26,24 6,24' fill='%23247a56'/%3E%3Crect x='14.5' y='24' width='3' height='5' fill='%235a4029'/%3E%3Ccircle cx='16' cy='2.5' r='2' fill='%23bfe6ff'/%3E%3C/g%3E%3C/svg%3E") 11 3, auto !important;
+  }
 
   html, body { min-height: 100%; }
 
@@ -411,6 +417,267 @@
     color: #566b8c;
   }
 
+
+  /* ---------- игры ---------- */
+  .games { margin-top: 28px; }
+
+  .games-title {
+    margin: 0 0 12px;
+    text-align: center;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #dcebff;
+  }
+
+  .game-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .game-btn {
+    padding: 14px 10px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #d9e9ff;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(70, 120, 200, .22), rgba(24, 48, 92, .30));
+    border: 1px solid rgba(140, 190, 255, .22);
+    border-radius: 14px;
+    transition: background .15s ease, transform .15s ease, border-color .15s ease;
+  }
+
+  .game-btn:hover {
+    background: rgba(90, 150, 230, .28);
+    border-color: rgba(160, 210, 255, .4);
+    transform: translateY(-1px);
+  }
+
+  .game-btn:active { transform: translateY(0); }
+
+  /* модальное окно */
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(2, 6, 16, .78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .modal[hidden] { display: none; }
+
+  .modal-box {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 22px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(17, 31, 56, .98), rgba(9, 17, 34, .99));
+    border: 1px solid rgba(130, 180, 255, .22);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .7);
+    animation: pop .25s ease;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    font-size: 20px;
+    line-height: 1;
+    color: #a9c4e6;
+    background: rgba(120, 170, 240, .08);
+    border: 1px solid rgba(140, 190, 255, .18);
+    border-radius: 50%;
+  }
+
+  .modal-close:hover { background: rgba(120, 170, 240, .2); color: #eaf4ff; }
+
+  .modal-title {
+    margin: 0 0 16px;
+    padding-right: 36px;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #e8f4ff;
+  }
+
+  .game-hint {
+    margin: 12px 0 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #829ec4;
+  }
+
+  .game-row { margin-top: 14px; }
+
+  /* ёлка */
+  .tree-wrap { max-width: 300px; margin: 0 auto; }
+  #tree-svg { display: block; width: 100%; height: auto; }
+
+  .palette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 14px;
+  }
+
+  .toy {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    font-size: 20px;
+    line-height: 1;
+    background: rgba(120, 170, 240, .06);
+    border: 1px solid rgba(140, 190, 255, .18);
+    border-radius: 12px;
+  }
+
+  .toy.active {
+    background: rgba(120, 180, 255, .25);
+    border-color: rgba(160, 210, 255, .6);
+  }
+
+  /* желание */
+  .wish-input {
+    min-height: 90px;
+    margin-top: 12px;
+    font-family: inherit;
+    font-size: 15px;
+  }
+
+  .wish-result {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #e8f3ff;
+    background: rgba(120, 180, 255, .10);
+    border: 1px solid rgba(150, 200, 255, .25);
+    word-break: break-word;
+  }
+
+  .wish-result b { display: block; margin-bottom: 6px; color: #a8d4ff; }
+
+  /* фильм по эмодзи */
+  .quiz-top {
+    margin-bottom: 12px;
+    font-size: 12px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #86b4e8;
+  }
+
+  .quiz-emoji {
+    margin-bottom: 16px;
+    text-align: center;
+    font-size: 54px;
+    line-height: 1.3;
+    letter-spacing: 6px;
+  }
+
+  .quiz-opts { display: grid; gap: 8px; }
+
+  .quiz-opt {
+    padding: 12px;
+    font: inherit;
+    font-size: 14px;
+    color: #dceaff;
+    text-align: left;
+    background: rgba(120, 170, 240, .07);
+    border: 1px solid rgba(140, 190, 255, .2);
+    border-radius: 12px;
+    transition: background .15s ease;
+  }
+
+  .quiz-opt:hover:not(:disabled) { background: rgba(120, 170, 240, .18); }
+  .quiz-opt.right { background: rgba(70, 190, 140, .35); border-color: rgba(110, 230, 180, .6); }
+  .quiz-opt.wrong { background: rgba(200, 70, 70, .3); border-color: rgba(255, 130, 130, .5); }
+
+  .quiz-end { text-align: center; }
+
+  .quiz-score {
+    margin-bottom: 6px;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 40px;
+    font-weight: 900;
+    color: #a8d4ff;
+  }
+
+  /* филлворд */
+  .fw-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 4px;
+    margin-top: 12px;
+  }
+
+  .fw-cell {
+    aspect-ratio: 1;
+    padding: 0;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: #dceaff;
+    background: rgba(120, 170, 240, .07);
+    border: 1px solid rgba(140, 190, 255, .14);
+    border-radius: 8px;
+  }
+
+  .fw-cell.sel { background: rgba(120, 180, 255, .35); border-color: rgba(170, 215, 255, .7); }
+  .fw-cell.found { background: rgba(70, 190, 140, .30); border-color: rgba(110, 230, 180, .5); color: #eafff6; }
+  .fw-cell.wrong { background: rgba(200, 70, 70, .35); border-color: rgba(255, 130, 130, .5); }
+
+  .fw-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .fw-word {
+    padding: 5px 10px;
+    font-size: 12px;
+    letter-spacing: .06em;
+    color: #b9d2f0;
+    background: rgba(120, 170, 240, .08);
+    border: 1px solid rgba(140, 190, 255, .18);
+    border-radius: 8px;
+  }
+
+  .fw-word.done {
+    color: #7ee0b0;
+    background: rgba(70, 190, 140, .15);
+    border-color: rgba(110, 230, 180, .4);
+    text-decoration: line-through;
+  }
+
+  .fw-done {
+    margin: 14px 0 0;
+    text-align: center;
+    font-size: 14px;
+    color: #7ee0b0;
+  }
+
+  @media (max-width: 420px) {
+    .fw-cell { font-size: 12px; }
+    .quiz-emoji { font-size: 44px; }
+  }
+
   @media (max-width: 420px) {
     .count { width: 68px; }
     .count b { font-size: 20px; }
@@ -435,8 +702,8 @@
     <div class="year" id="year">2027</div>
     <h1>С Новым годом!</h1>
     <p class="lead">
-      Напиши поздравление близким, получи ссылку и отправь её.
-      Получатель прочитает открытку и сможет написать своё — цепочка будет расти.
+      Загадай желание, наряди ёлку и угадай фильм — а потом отправь открытку тем, кого любишь.
+      Она целиком помещается в одну ссылку.
     </p>
 
     <div class="countdown">
@@ -497,11 +764,29 @@
     </div>
   </section>
 
+  <section class="games" id="games">
+    <h2 class="games-title">Новогодние забавы</h2>
+    <div class="game-grid">
+      <button class="game-btn" type="button" data-game="tree">🎄 Наряди ёлку</button>
+      <button class="game-btn" type="button" data-game="wish">✨ Загадай желание</button>
+      <button class="game-btn" type="button" data-game="quiz">🎬 Угадай фильм</button>
+      <button class="game-btn" type="button" data-game="fillword">🔤 Филлворд</button>
+    </div>
+  </section>
+
   <footer>
     Данные открытки хранятся только в самой ссылке — никуда не отправляются.
   </footer>
 
 </main>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box">
+    <button class="modal-close" id="modal-close" type="button" aria-label="Закрыть">×</button>
+    <h2 class="modal-title" id="modal-title"></h2>
+    <div id="modal-body"></div>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -946,6 +1231,362 @@
     } else {
       fallback();
     }
+  });
+
+
+  /* ---------------- игры ---------------- */
+
+  var modal = document.getElementById("modal");
+  var modalTitle = document.getElementById("modal-title");
+  var modalBody = document.getElementById("modal-body");
+  var modalClose = document.getElementById("modal-close");
+
+  function openModal(title, html) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = html;
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+    modalBody.innerHTML = "";
+    document.body.style.overflow = "";
+  }
+
+  modalClose.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !modal.hidden) closeModal();
+  });
+
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  /* --- наряди ёлку --- */
+
+  var TOYS = ["🔴", "🟡", "🔵", "🟣", "⭐", "🔔", "🎀", "🍬"];
+
+  function gameTree() {
+    var palette = "";
+    for (var i = 0; i < TOYS.length; i++) {
+      palette += '<button class="toy' + (i === 0 ? " active" : "") + '" type="button" data-toy="' + TOYS[i] + '">' + TOYS[i] + '</button>';
+    }
+
+    openModal("Наряди ёлку",
+      '<div class="tree-wrap">' +
+        '<svg id="tree-svg" viewBox="0 0 240 320" xmlns="http://www.w3.org/2000/svg">' +
+          '<polygon points="120,18 62,116 178,116" fill="#1f7a5c"/>' +
+          '<polygon points="120,74 48,192 192,192" fill="#186a50"/>' +
+          '<polygon points="120,140 32,268 208,268" fill="#115a44"/>' +
+          '<rect x="107" y="268" width="26" height="34" rx="4" fill="#3c2a1a"/>' +
+          '<text x="120" y="52" font-size="26" text-anchor="middle">⭐</text>' +
+        '</svg>' +
+      '</div>' +
+      '<div class="palette" id="palette">' + palette + '</div>' +
+      '<div class="game-row"><button class="btn-ghost" id="tree-clear" type="button">Сбросить</button></div>' +
+      '<p class="game-hint">Выбери игрушку и кликни по ёлке.</p>'
+    );
+
+    var svg = document.getElementById("tree-svg");
+    var toy = TOYS[0];
+
+    document.getElementById("palette").addEventListener("click", function (e) {
+      var btn = e.target.closest(".toy");
+      if (!btn) return;
+      var all = this.querySelectorAll(".toy");
+      for (var j = 0; j < all.length; j++) all[j].classList.remove("active");
+      btn.classList.add("active");
+      toy = btn.getAttribute("data-toy");
+    });
+
+    svg.addEventListener("click", function (e) {
+      var rect = svg.getBoundingClientRect();
+      var x = (e.clientX - rect.left) / rect.width * 240;
+      var y = (e.clientY - rect.top) / rect.height * 320;
+
+      var t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", x.toFixed(1));
+      t.setAttribute("y", y.toFixed(1));
+      t.setAttribute("font-size", "26");
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("dominant-baseline", "middle");
+      t.setAttribute("class", "orn");
+      t.textContent = toy;
+      svg.appendChild(t);
+    });
+
+    document.getElementById("tree-clear").addEventListener("click", function () {
+      var orns = svg.querySelectorAll(".orn");
+      for (var k = 0; k < orns.length; k++) orns[k].remove();
+    });
+  }
+
+  /* --- загадай желание --- */
+
+  function gameWish() {
+    openModal("Загадай желание",
+      '<p class="game-hint">Напиши, что хочешь в новом году. Желание сохранится в этом браузере.</p>' +
+      '<textarea id="wish-input" class="wish-input" maxlength="200" placeholder="Я хочу..."></textarea>' +
+      '<div class="game-row"><button class="btn-gold" id="wish-btn" type="button">Загадать</button></div>' +
+      '<div class="wish-result" id="wish-result" hidden></div>'
+    );
+
+    var input = document.getElementById("wish-input");
+    var out = document.getElementById("wish-result");
+
+    function showWish(val) {
+      out.hidden = false;
+      out.innerHTML = "<b>✨ Желание загадано</b><span></span>";
+      out.querySelector("span").textContent = val;
+    }
+
+    var saved = null;
+    try { saved = localStorage.getItem("ny_wish"); } catch (e) {}
+    if (saved) {
+      input.value = saved;
+      showWish(saved);
+    }
+
+    document.getElementById("wish-btn").addEventListener("click", function () {
+      var val = input.value.trim();
+      if (!val) { input.focus(); return; }
+      try { localStorage.setItem("ny_wish", val); } catch (e) {}
+      showWish(val);
+    });
+  }
+
+  /* --- угадай фильм по эмодзи --- */
+
+  var QUIZ = [
+    { emoji: "🏠👦😱", answer: "Один дома", options: ["Один дома", "Ёлки", "Полярный экспресс", "Гринч"] },
+    { emoji: "❄️👸⛄", answer: "Холодное сердце", options: ["Холодное сердце", "Снежная королева", "Щелкунчик", "Золушка"] },
+    { emoji: "🚂🎅🎁", answer: "Полярный экспресс", options: ["Полярный экспресс", "Один дома", "Назад в будущее", "Чарли и шоколадная фабрика"] },
+    { emoji: "💚👹🎄", answer: "Гринч", options: ["Гринч", "Шрек", "Ёлки", "Рождественская история"] },
+    { emoji: "🎄🎄🎄", answer: "Ёлки", options: ["Ёлки", "Ирония судьбы", "Карнавальная ночь", "Один дома"] }
+  ];
+
+  function gameQuiz() {
+    var idx = 0, score = 0;
+
+    function render() {
+      if (idx >= QUIZ.length) {
+        openModal("Угадай фильм по эмодзи",
+          '<div class="quiz-end">' +
+            '<div class="quiz-score">' + score + ' из ' + QUIZ.length + '</div>' +
+            '<p class="game-hint">' + (score === QUIZ.length ? "Идеально! Ты знаток новогоднего кино 🎬" : "Неплохо! Можно попробовать ещё раз.") + '</p>' +
+            '<div class="game-row"><button class="btn-gold" id="quiz-again" type="button">Ещё раз</button></div>' +
+          '</div>');
+        document.getElementById("quiz-again").addEventListener("click", function () {
+          idx = 0; score = 0; render();
+        });
+        return;
+      }
+
+      var q = QUIZ[idx];
+      var opts = shuffle(q.options.slice());
+      var btns = "";
+      for (var i = 0; i < opts.length; i++) {
+        btns += '<button class="quiz-opt" type="button" data-v="' + opts[i] + '">' + opts[i] + '</button>';
+      }
+
+      openModal("Угадай фильм по эмодзи",
+        '<div class="quiz-top">Вопрос ' + (idx + 1) + ' из ' + QUIZ.length + '</div>' +
+        '<div class="quiz-emoji">' + q.emoji + '</div>' +
+        '<div class="quiz-opts" id="quiz-opts">' + btns + '</div>');
+
+      document.getElementById("quiz-opts").addEventListener("click", function (e) {
+        var btn = e.target.closest(".quiz-opt");
+        if (!btn || btn.disabled) return;
+        if (btn.getAttribute("data-v") === q.answer) {
+          btn.classList.add("right");
+          score++;
+          idx++;
+          setTimeout(render, 550);
+        } else {
+          btn.classList.add("wrong");
+          btn.disabled = true;
+        }
+      });
+    }
+
+    render();
+  }
+
+  /* --- новогодний филлворд --- */
+
+  var FW_WORDS = ["СНЕГ", "ЁЛКА", "ЗИМА", "МОРОЗ", "ПОДАРОК", "ЗВЕЗДА", "КОНЬКИ", "ГИРЛЯНДА", "МАНДАРИН", "СВЕЧА"];
+  var FW_SIZE = 9;
+  var FW_ABC = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЫЭЮЯ";
+
+  function buildFillword() {
+    var best = null;
+
+    for (var attempt = 0; attempt < 40; attempt++) {
+      var N = FW_SIZE;
+      var grid = [];
+      for (var r = 0; r < N; r++) {
+        var row = [];
+        for (var c = 0; c < N; c++) row.push("");
+        grid.push(row);
+      }
+
+      var placed = [];
+      var words = shuffle(FW_WORDS.slice()).sort(function (a, b) { return b.length - a.length; });
+
+      for (var w = 0; w < words.length; w++) {
+        var word = words[w];
+        for (var t = 0; t < 300; t++) {
+          var dir = Math.random() < 0.5 ? 0 : 1;   /* 0 — в строку, 1 — в столбец */
+          var r0 = dir === 0 ? Math.floor(Math.random() * N) : Math.floor(Math.random() * (N - word.length + 1));
+          var c0 = dir === 0 ? Math.floor(Math.random() * (N - word.length + 1)) : Math.floor(Math.random() * N);
+
+          var ok = true;
+          for (var k = 0; k < word.length; k++) {
+            var rr = r0 + (dir === 1 ? k : 0);
+            var cc = c0 + (dir === 0 ? k : 0);
+            if (grid[rr][cc] && grid[rr][cc] !== word[k]) { ok = false; break; }
+          }
+          if (!ok) continue;
+
+          for (var k2 = 0; k2 < word.length; k2++) {
+            var rr2 = r0 + (dir === 1 ? k2 : 0);
+            var cc2 = c0 + (dir === 0 ? k2 : 0);
+            grid[rr2][cc2] = word[k2];
+          }
+          placed.push({ word: word, r: r0, c: c0, dir: dir });
+          break;
+        }
+      }
+
+      for (var fr = 0; fr < N; fr++) {
+        for (var fc = 0; fc < N; fc++) {
+          if (!grid[fr][fc]) grid[fr][fc] = FW_ABC[Math.floor(Math.random() * FW_ABC.length)];
+        }
+      }
+
+      if (!best || placed.length > best.placed.length) best = { grid: grid, placed: placed };
+    }
+
+    return best;
+  }
+
+  function gameFillword() {
+    var data = buildFillword();
+    var grid = data.grid;
+    var placed = data.placed;
+
+    var cellsHtml = "";
+    for (var r = 0; r < FW_SIZE; r++) {
+      for (var c = 0; c < FW_SIZE; c++) {
+        cellsHtml += '<button class="fw-cell" type="button" data-r="' + r + '" data-c="' + c + '">' + grid[r][c] + '</button>';
+      }
+    }
+
+    var listHtml = "";
+    for (var i = 0; i < placed.length; i++) {
+      listHtml += '<span class="fw-word" data-w="' + i + '">' + placed[i].word + '</span>';
+    }
+
+    openModal("Новогодний филлворд",
+      '<p class="game-hint">Найди в сетке все слова: нажми на первую букву и на последнюю.</p>' +
+      '<div class="fw-grid" id="fw-grid">' + cellsHtml + '</div>' +
+      '<div class="fw-list" id="fw-list">' + listHtml + '</div>' +
+      '<p class="fw-done" id="fw-done" hidden>🎉 Все слова найдены!</p>'
+    );
+
+    var gridEl = document.getElementById("fw-grid");
+    var start = null;
+    var found = {};
+
+    function cellAt(r, c) {
+      return gridEl.querySelector('[data-r="' + r + '"][data-c="' + c + '"]');
+    }
+
+    function clearSel() {
+      var sel = gridEl.querySelectorAll(".sel");
+      for (var i = 0; i < sel.length; i++) sel[i].classList.remove("sel");
+      start = null;
+    }
+
+    gridEl.addEventListener("click", function (e) {
+      var cell = e.target.closest(".fw-cell");
+      if (!cell) return;
+
+      var r = +cell.getAttribute("data-r");
+      var c = +cell.getAttribute("data-c");
+
+      if (!start) {
+        start = { r: r, c: c };
+        cell.classList.add("sel");
+        return;
+      }
+
+      if (start.r === r && start.c === c) { clearSel(); return; }
+
+      if (start.r !== r && start.c !== c) {
+        clearSel();
+        start = { r: r, c: c };
+        cell.classList.add("sel");
+        return;
+      }
+
+      var path = [];
+      if (start.r === r) {
+        var from = Math.min(start.c, c), to = Math.max(start.c, c);
+        for (var cc = from; cc <= to; cc++) path.push({ r: r, c: cc });
+      } else {
+        var fromR = Math.min(start.r, r), toR = Math.max(start.r, r);
+        for (var rr = fromR; rr <= toR; rr++) path.push({ r: rr, c: c });
+      }
+
+      var word = "";
+      for (var p = 0; p < path.length; p++) word += grid[path[p].r][path[p].c];
+
+      var idx = -1;
+      for (var w = 0; w < placed.length; w++) {
+        if (found[w]) continue;
+        if (placed[w].word === word || placed[w].word === word.split("").reverse().join("")) { idx = w; break; }
+      }
+
+      if (idx >= 0) {
+        found[idx] = true;
+        for (var q2 = 0; q2 < path.length; q2++) {
+          var el = cellAt(path[q2].r, path[q2].c);
+          el.classList.add("found");
+          el.classList.remove("sel");
+        }
+        var wEl = document.querySelector('.fw-word[data-w="' + idx + '"]');
+        if (wEl) wEl.classList.add("done");
+
+        var count = 0;
+        for (var key in found) if (found[key]) count++;
+        if (count === placed.length) document.getElementById("fw-done").hidden = false;
+      } else {
+        for (var z = 0; z < path.length; z++) cellAt(path[z].r, path[z].c).classList.add("wrong");
+        setTimeout(function () {
+          for (var z2 = 0; z2 < path.length; z2++) cellAt(path[z2].r, path[z2].c).classList.remove("wrong");
+        }, 320);
+      }
+
+      clearSel();
+    });
+  }
+
+  var GAMES = { tree: gameTree, wish: gameWish, quiz: gameQuiz, fillword: gameFillword };
+
+  document.getElementById("games").addEventListener("click", function (e) {
+    var btn = e.target.closest(".game-btn");
+    if (!btn) return;
+    var fn = GAMES[btn.getAttribute("data-game")];
+    if (fn) fn();
   });
 
   /* ---------------- запуск ---------------- */
