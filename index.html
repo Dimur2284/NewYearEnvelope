@@ -458,6 +458,91 @@
 
   .game-btn:active { transform: translateY(0); }
 
+
+  /* новые игры */
+  .game-grid { grid-template-columns: 1fr 1fr; }
+
+  #catch-cv {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 12px;
+    border-radius: 14px;
+    background: radial-gradient(circle at 50% 0%, rgba(70, 130, 220, .28), rgba(6, 14, 30, .9));
+    border: 1px solid rgba(140, 190, 255, .18);
+    touch-action: none;
+  }
+
+  .mem-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .mem-card {
+    aspect-ratio: 1;
+    padding: 0;
+    font-size: 26px;
+    line-height: 1;
+    color: #7f9dc4;
+    background: rgba(120, 170, 240, .08);
+    border: 1px solid rgba(140, 190, 255, .2);
+    border-radius: 12px;
+    transition: background .15s ease, transform .15s ease;
+  }
+
+  .mem-card:hover:not(.done) { background: rgba(120, 170, 240, .18); }
+  .mem-card.open { background: rgba(120, 180, 255, .22); border-color: rgba(160, 210, 255, .5); }
+  .mem-card.done { background: rgba(70, 190, 140, .25); border-color: rgba(110, 230, 180, .45); opacity: .75; }
+
+  .ttt-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .ttt-cell {
+    aspect-ratio: 1;
+    padding: 0;
+    font-size: 34px;
+    line-height: 1;
+    background: rgba(120, 170, 240, .08);
+    border: 1px solid rgba(140, 190, 255, .2);
+    border-radius: 12px;
+    transition: background .15s ease;
+  }
+
+  .ttt-cell:hover:not(:disabled) { background: rgba(120, 170, 240, .2); }
+  .ttt-cell.win { background: rgba(70, 190, 140, .3); border-color: rgba(110, 230, 180, .55); }
+
+  .snow-field {
+    position: relative;
+    height: 340px;
+    margin-top: 12px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: radial-gradient(circle at 50% 0%, rgba(70, 130, 220, .28), rgba(6, 14, 30, .9));
+    border: 1px solid rgba(140, 190, 255, .18);
+  }
+
+  .snow-target {
+    position: absolute;
+    padding: 0;
+    font-size: 32px;
+    line-height: 1;
+    background: none;
+    border: none;
+    cursor: pointer;
+    animation: snowIn .18s ease;
+  }
+
+  @keyframes snowIn {
+    from { opacity: 0; transform: scale(.4); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
   /* модальное окно */
   .modal {
     position: fixed;
@@ -771,6 +856,10 @@
       <button class="game-btn" type="button" data-game="wish">✨ Загадай желание</button>
       <button class="game-btn" type="button" data-game="quiz">🎬 Угадай фильм</button>
       <button class="game-btn" type="button" data-game="fillword">🔤 Филлворд</button>
+      <button class="game-btn" type="button" data-game="catch">🧺 Собери подарки</button>
+      <button class="game-btn" type="button" data-game="memory">🃏 Найди пару</button>
+      <button class="game-btn" type="button" data-game="tic">🎄 Крестики-ёлки</button>
+      <button class="game-btn" type="button" data-game="snow">❄️ Снежный тир</button>
     </div>
   </section>
 
@@ -1241,7 +1330,10 @@
   var modalBody = document.getElementById("modal-body");
   var modalClose = document.getElementById("modal-close");
 
+  var gameCleanup = null;
+
   function openModal(title, html) {
+    if (gameCleanup) { gameCleanup(); gameCleanup = null; }
     modalTitle.textContent = title;
     modalBody.innerHTML = html;
     modal.hidden = false;
@@ -1249,6 +1341,7 @@
   }
 
   function closeModal() {
+    if (gameCleanup) { gameCleanup(); gameCleanup = null; }
     modal.hidden = true;
     modalBody.innerHTML = "";
     document.body.style.overflow = "";
@@ -1580,7 +1673,391 @@
     });
   }
 
-  var GAMES = { tree: gameTree, wish: gameWish, quiz: gameQuiz, fillword: gameFillword };
+
+  /* --- собери подарки --- */
+
+  function gameCatch() {
+    openModal("Собери подарки",
+      '<p class="game-hint">Лови подарки 🎁 мышкой или пальцем. Три промаха — и игра закончится.</p>' +
+      '<canvas id="catch-cv" width="640" height="420"></canvas>' +
+      '<div class="game-row"><button class="btn-ghost" id="catch-restart" type="button">Заново</button></div>'
+    );
+
+    var cv = document.getElementById("catch-cv");
+    var c = cv.getContext("2d");
+    var CW = 640, CH = 420;
+
+    var items = [], score = 0, lives = 3, over = false, t0 = 0, raf = 0;
+    var px = CW / 2, py = CH - 46;
+    var last = 0;
+
+    function spawn() {
+      var isGift = Math.random() < 0.72;
+      items.push({
+        x: 40 + Math.random() * (CW - 80),
+        y: -30,
+        vy: 90 + Math.random() * 110,
+        gift: isGift,
+        ch: isGift ? "🎁" : "🧦"
+      });
+    }
+
+    function draw() {
+      c.clearRect(0, 0, CW, CH);
+
+      c.font = "28px serif";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      for (var i = 0; i < items.length; i++) {
+        c.fillText(items[i].ch, items[i].x, items[i].y);
+      }
+
+      /* корзинка */
+      c.font = "44px serif";
+      c.fillText("🧺", px, py);
+
+      c.font = "bold 20px -apple-system, Segoe UI, Roboto, sans-serif";
+      c.textAlign = "left";
+      c.fillStyle = "#cfe4ff";
+      c.fillText("🎁 " + score, 16, 26);
+      c.textAlign = "right";
+      c.fillStyle = "#ffb3b3";
+      c.fillText("❤️ " + lives, CW - 16, 26);
+
+      if (over) {
+        c.fillStyle = "rgba(3,8,20,.72)";
+        c.fillRect(0, 0, CW, CH);
+        c.fillStyle = "#eaf4ff";
+        c.textAlign = "center";
+        c.font = "bold 34px -apple-system, Segoe UI, Roboto, sans-serif";
+        c.fillText("Поймано: " + score, CW / 2, CH / 2 - 10);
+        c.font = "16px -apple-system, Segoe UI, Roboto, sans-serif";
+        c.fillStyle = "#9db6d8";
+        c.fillText("Нажми «Заново», чтобы сыграть ещё", CW / 2, CH / 2 + 30);
+      }
+    }
+
+    function step(time) {
+      var dt = Math.min((time - last) / 1000, 0.05);
+      last = time;
+
+      if (!over) {
+        if (time - t0 > 620) { t0 = time; spawn(); }
+
+        for (var i = items.length - 1; i >= 0; i--) {
+          var it = items[i];
+          it.y += it.vy * dt;
+
+          if (it.y > CH - 74 && it.y < CH - 20 && Math.abs(it.x - px) < 52) {
+            if (it.gift) score++;
+            else if (lives > 0) lives--;
+            if (lives <= 0) over = true;
+            items.splice(i, 1);
+            continue;
+          }
+
+          if (it.y > CH + 40) {
+            if (it.gift) {
+              lives--;
+              if (lives <= 0) over = true;
+            }
+            items.splice(i, 1);
+          }
+        }
+      }
+
+      draw();
+      raf = requestAnimationFrame(step);
+    }
+
+    function moveTo(clientX) {
+      var r = cv.getBoundingClientRect();
+      px = (clientX - r.left) / r.width * CW;
+      px = Math.max(30, Math.min(CW - 30, px));
+    }
+
+    cv.addEventListener("pointermove", function (e) { moveTo(e.clientX); });
+    cv.addEventListener("pointerdown", function (e) { moveTo(e.clientX); });
+
+    document.getElementById("catch-restart").addEventListener("click", function () {
+      items = []; score = 0; lives = 3; over = false; t0 = 0;
+    });
+
+    gameCleanup = function () { cancelAnimationFrame(raf); };
+
+    last = performance.now();
+    raf = requestAnimationFrame(step);
+  }
+
+  /* --- найди пару --- */
+
+  function gameMemory() {
+    var ICONS = ["🎄", "🎁", "❄️", "⭐", "🔔", "🧦", "🕯️", "🍬"];
+    var deck = shuffle(ICONS.concat(ICONS).slice());
+    var open = [], matched = 0, moves = 0, lock = false;
+
+    function render() {
+      var html = "";
+      for (var i = 0; i < deck.length; i++) html += '<button class="mem-card" type="button" data-i="' + i + '">?</button>';
+      openModal("Найди пару",
+        '<p class="game-hint">Открой две одинаковые картинки. Ходов: <b id="mem-moves">0</b>, пар: <b id="mem-pairs">0</b>/8.</p>' +
+        '<div class="mem-grid" id="mem-grid">' + html + '</div>' +
+        '<p class="fw-done" id="mem-done" hidden>🎉 Все пары найдены!</p>' +
+        '<div class="game-row"><button class="btn-ghost" id="mem-restart" type="button">Заново</button></div>'
+      );
+      bind();
+    }
+
+    function bind() {
+      var grid = document.getElementById("mem-grid");
+
+      grid.addEventListener("click", function (e) {
+        var card = e.target.closest(".mem-card");
+        if (!card || lock) return;
+        if (card.classList.contains("done") || card.classList.contains("open")) return;
+
+        var i = +card.getAttribute("data-i");
+        card.classList.add("open");
+        card.textContent = deck[i];
+        open.push(i);
+
+        if (open.length === 2) {
+          moves++;
+          document.getElementById("mem-moves").textContent = moves;
+
+          if (deck[open[0]] === deck[open[1]]) {
+            var a = open[0], b = open[1];
+            open = [];
+            var ca = grid.querySelector('[data-i="' + a + '"]');
+            var cb = grid.querySelector('[data-i="' + b + '"]');
+            ca.classList.add("done");
+            cb.classList.add("done");
+            matched++;
+            document.getElementById("mem-pairs").textContent = matched;
+            if (matched === 8) document.getElementById("mem-done").hidden = false;
+          } else {
+            lock = true;
+            var a2 = open[0], b2 = open[1];
+            setTimeout(function () {
+              grid.querySelector('[data-i="' + a2 + '"]').classList.remove("open");
+              grid.querySelector('[data-i="' + b2 + '"]').classList.remove("open");
+              grid.querySelector('[data-i="' + a2 + '"]').textContent = "?";
+              grid.querySelector('[data-i="' + b2 + '"]').textContent = "?";
+              open = [];
+              lock = false;
+            }, 700);
+          }
+        }
+      });
+
+      document.getElementById("mem-restart").addEventListener("click", function () {
+        deck = shuffle(ICONS.concat(ICONS).slice());
+        open = []; matched = 0; moves = 0; lock = false;
+        render();
+      });
+    }
+
+    render();
+  }
+
+  /* --- крестики-ёлки --- */
+
+  function gameTic() {
+    var board = ["", "", "", "", "", "", "", "", ""];
+    var over = false;
+
+    var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+    function render() {
+      var html = "";
+      for (var i = 0; i < 9; i++) html += '<button class="ttt-cell" type="button" data-i="' + i + '">' + board[i] + '</button>';
+      openModal("Крестики-ёлки",
+        '<p class="game-hint">Ты — 🎄, компьютер — 🎁. Собери три своих ёлки в ряд.</p>' +
+        '<div class="ttt-grid" id="ttt-grid">' + html + '</div>' +
+        '<p class="fw-done" id="ttt-msg" hidden></p>' +
+        '<div class="game-row"><button class="btn-ghost" id="ttt-restart" type="button">Заново</button></div>'
+      );
+      bind();
+    }
+
+    function winner() {
+      for (var i = 0; i < LINES.length; i++) {
+        var l = LINES[i];
+        if (board[l[0]] && board[l[0]] === board[l[1]] && board[l[0]] === board[l[2]]) return { who: board[l[0]], line: l };
+      }
+      if (board.indexOf("") === -1) return { who: "draw", line: null };
+      return null;
+    }
+
+    function finish(res) {
+      over = true;
+      var msg = document.getElementById("ttt-msg");
+      msg.hidden = false;
+      if (res.who === "draw") msg.textContent = "🤝 Ничья";
+      else if (res.who === "🎄") msg.textContent = "🎉 Ты победил!";
+      else msg.textContent = "🤖 Победил компьютер";
+
+      if (res.line) {
+        for (var i = 0; i < 3; i++) {
+          var cell = document.querySelector('.ttt-cell[data-i="' + res.line[i] + '"]');
+          if (cell) cell.classList.add("win");
+        }
+      }
+    }
+
+    function aiMove() {
+      var res = winner();
+      if (res) { finish(res); return; }
+
+      var empty = [];
+      for (var i = 0; i < 9; i++) if (!board[i]) empty.push(i);
+
+      var pick = -1;
+
+      /* выиграть */
+      for (var a = 0; a < empty.length && pick < 0; a++) {
+        board[empty[a]] = "🎁";
+        if (winner() && winner().who === "🎁") pick = empty[a];
+        board[empty[a]] = "";
+      }
+      /* не дать выиграть игроку */
+      for (var b = 0; b < empty.length && pick < 0; b++) {
+        board[empty[b]] = "🎄";
+        if (winner() && winner().who === "🎄") pick = empty[b];
+        board[empty[b]] = "";
+      }
+      /* центр, потом случайно */
+      if (pick < 0 && !board[4]) pick = 4;
+      if (pick < 0) pick = empty[Math.floor(Math.random() * empty.length)];
+
+      board[pick] = "🎁";
+      updateCell(pick);
+
+      var after = winner();
+      if (after) finish(after);
+    }
+
+    function updateCell(i) {
+      var cell = document.querySelector('.ttt-cell[data-i="' + i + '"]');
+      if (cell) { cell.textContent = board[i]; cell.disabled = true; }
+    }
+
+    function bind() {
+      var grid = document.getElementById("ttt-grid");
+
+      grid.addEventListener("click", function (e) {
+        var cell = e.target.closest(".ttt-cell");
+        if (!cell || over) return;
+
+        var i = +cell.getAttribute("data-i");
+        if (board[i]) return;
+
+        board[i] = "🎄";
+        updateCell(i);
+
+        var res = winner();
+        if (res) { finish(res); return; }
+
+        setTimeout(function () { if (!over) aiMove(); }, 220);
+      });
+
+      document.getElementById("ttt-restart").addEventListener("click", function () {
+        board = ["", "", "", "", "", "", "", "", ""];
+        over = false;
+        render();
+      });
+    }
+
+    render();
+  }
+
+  /* --- снежный тир --- */
+
+  function gameSnow() {
+    openModal("Снежный тир",
+      '<p class="game-hint">Попади по 12 снежинкам — они появляются в случайных местах и быстро исчезают.</p>' +
+      '<div class="snow-field" id="snow-field"></div>' +
+      '<div class="game-row"><button class="btn-ghost" id="snow-restart" type="button">Заново</button></div>'
+    );
+
+    var field = document.getElementById("snow-field");
+    var spawned = 0, hits = 0, misses = 0;
+    var timer = null, lifetime = 1500;
+
+    function clearField() {
+      field.innerHTML = "";
+      spawned = 0; hits = 0; misses = 0;
+      if (timer) { clearInterval(timer); timer = null; }
+      field.onclick = null;
+    }
+
+    function start() {
+      clearField();
+      timer = setInterval(spawn, 700);
+      spawn();
+    }
+
+    function spawn() {
+      if (spawned >= 12) {
+        clearInterval(timer);
+        timer = null;
+        finish();
+        return;
+      }
+      spawned++;
+
+      var el = document.createElement("button");
+      el.type = "button";
+      el.className = "snow-target";
+      el.textContent = "❄️";
+
+      var r = field.getBoundingClientRect();
+      var x = 24 + Math.random() * Math.max(10, r.width - 64);
+      var y = 24 + Math.random() * Math.max(10, r.height - 64);
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+
+      var life = Math.max(700, lifetime - spawned * 55);
+      el.dataset.life = life;
+
+      var killed = false;
+      el.addEventListener("pointerdown", function (ev) {
+        ev.stopPropagation();
+        killed = true;
+        hits++;
+        el.remove();
+      });
+
+      field.appendChild(el);
+
+      setTimeout(function () {
+        if (!killed) { misses++; el.remove(); }
+        if (spawned >= 12 && !field.querySelector(".snow-target")) finish();
+      }, life);
+    }
+
+    function finish() {
+      if (field.querySelector(".snow-target")) return;
+      var p = document.createElement("p");
+      p.className = "fw-done";
+      p.style.marginTop = "16px";
+      p.textContent = "Попаданий: " + hits + " из 12" + (hits >= 10 ? " 🎯 Снайпер!" : hits >= 6 ? " 👍 Неплохо!" : " 🙂 Ещё разок?");
+      field.parentNode.insertBefore(p, field.nextSibling);
+    }
+
+    document.getElementById("snow-restart").addEventListener("click", function () {
+      var done = field.parentNode.querySelector(".fw-done");
+      if (done) done.remove();
+      lifetime = 1500;
+      start();
+    });
+
+    gameCleanup = function () { clearField(); };
+
+    start();
+  }
+
+  var GAMES = { tree: gameTree, wish: gameWish, quiz: gameQuiz, fillword: gameFillword, catch: gameCatch, memory: gameMemory, tic: gameTic, snow: gameSnow };
 
   document.getElementById("games").addEventListener("click", function (e) {
     var btn = e.target.closest(".game-btn");
