@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>С Новым годом!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+
+  html, body { min-height: 100%; }
+
+  body {
+    margin: 0;
+    padding: 78px 16px 44px;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    overflow-x: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #e4f0ff;
+    background: #030814;
+  }
+
+  /* холодное ночное небо */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(900px 520px at 74% 4%, rgba(64, 128, 224, .34), transparent 70%),
+      radial-gradient(760px 440px at 12% 88%, rgba(36, 96, 176, .26), transparent 70%),
+      radial-gradient(500px 320px at 50% 46%, rgba(28, 70, 140, .18), transparent 70%),
+      linear-gradient(180deg, #061028 0%, #050b1c 55%, #02060f 100%);
+  }
+
+  /* ледяная полоса света */
+  body::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    top: -25%;
+    right: 8%;
+    width: 220px;
+    height: 150%;
+    transform: rotate(21deg);
+    filter: blur(34px);
+    background: linear-gradient(180deg, transparent 5%, rgba(130, 190, 255, .10) 42%, rgba(170, 215, 255, .07) 58%, transparent 92%);
+  }
+
+  #sky {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* гирлянда */
+  #garland {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 70px;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  #garland svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .bulb {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--c);
+    box-shadow: 0 0 10px 2px var(--c), 0 0 26px 8px var(--c);
+    animation: twinkle 2.4s ease-in-out infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: .5; }
+    50% { opacity: 1; }
+  }
+
+  /* контент */
+  main {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .year {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 900;
+    font-size: clamp(56px, 13vw, 96px);
+    line-height: 1;
+    letter-spacing: 2px;
+    text-align: center;
+    background: linear-gradient(180deg, #eaf7ff 0%, #8cc4ff 52%, #3c74c4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 6px 28px rgba(90, 160, 255, .32));
+  }
+
+  h1 {
+    margin: 2px 0 12px;
+    text-align: center;
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 700;
+    font-size: clamp(22px, 4.6vw, 28px);
+    letter-spacing: .5px;
+    color: #e8f4ff;
+  }
+
+  .lead {
+    max-width: 430px;
+    margin: 0 auto;
+    text-align: center;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #8aa5c8;
+  }
+
+  /* отсчёт */
+  .countdown {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 22px 0 0;
+  }
+
+  .count {
+    width: 76px;
+    padding: 10px 4px 8px;
+    text-align: center;
+    border-radius: 14px;
+    background: rgba(120, 175, 255, .06);
+    border: 1px solid rgba(140, 190, 255, .16);
+  }
+
+  .count b {
+    display: block;
+    font-size: 22px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #dcecff;
+  }
+
+  .count span {
+    display: block;
+    margin-top: 3px;
+    font-size: 9.5px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #7f9dc4;
+  }
+
+  .cd-cap {
+    margin: 10px 0 26px;
+    text-align: center;
+    font-size: 12px;
+    color: #7089ac;
+  }
+
+  /* карточка */
+  .card {
+    padding: 22px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(17, 31, 56, .88), rgba(9, 17, 34, .92));
+    border: 1px solid rgba(130, 180, 255, .16);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(180, 220, 255, .07);
+  }
+
+  label {
+    display: block;
+    margin-bottom: 14px;
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #86b4e8;
+  }
+
+  input, textarea {
+    display: block;
+    width: 100%;
+    margin-top: 7px;
+    padding: 12px 14px;
+    font: inherit;
+    font-size: 15px;
+    letter-spacing: normal;
+    text-transform: none;
+    color: #e8f3ff;
+    background: rgba(130, 180, 255, .05);
+    border: 1px solid rgba(130, 180, 255, .18);
+    border-radius: 12px;
+    outline: none;
+  }
+
+  textarea {
+    min-height: 130px;
+    resize: vertical;
+    font-family: "Caveat", "Comic Sans MS", cursive;
+    font-size: 21px;
+    line-height: 1.45;
+  }
+
+  input:focus, textarea:focus {
+    border-color: rgba(130, 195, 255, .7);
+    background: rgba(130, 180, 255, .09);
+  }
+
+  /* кнопки */
+  .btn-gold {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    color: #04203f;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    background: linear-gradient(180deg, #cfe9ff, #5b9ddc);
+    box-shadow: 0 12px 30px rgba(70, 150, 235, .30);
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+  }
+
+  .btn-gold:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 16px 36px rgba(70, 150, 235, .40);
+  }
+
+  .btn-gold:active { transform: translateY(1px); }
+
+  .btn-ghost {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    color: #cfe2fb;
+    background: rgba(120, 170, 240, .05);
+    border: 1px solid rgba(140, 190, 255, .18);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background .15s ease;
+  }
+
+  .btn-ghost:hover { background: rgba(120, 170, 240, .13); }
+
+  /* результат */
+  .result { margin-top: 14px; }
+
+  .result-cap {
+    margin: 0 0 10px;
+    font-size: 12px;
+    color: #8aa5c8;
+  }
+
+  .result input { margin: 0; font-size: 13px; color: #9cb6d8; }
+
+  .row {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .row > * { flex: 1; }
+
+  /* конверт */
+  #card-view { text-align: center; }
+
+  .envelope {
+    position: relative;
+    display: block;
+    width: 320px;
+    max-width: 100%;
+    height: 210px;
+    margin: 0 auto;
+    padding: 0;
+    border: 1px solid rgba(150, 200, 255, .42);
+    border-radius: 16px;
+    background: linear-gradient(160deg, #17263f, #0a1424);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .62), 0 0 44px rgba(90, 160, 255, .14);
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .envelope:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, .68), 0 0 60px rgba(90, 160, 255, .28);
+  }
+
+  .envelope:active { transform: translateY(0) scale(.98); }
+
+  .flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 62%;
+    border-radius: 16px 16px 0 0;
+    background: linear-gradient(170deg, #24385a, #131f36);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  .seal {
+    position: absolute;
+    left: 50%;
+    top: 62%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    font-size: 20px;
+    line-height: 1;
+    color: #04203f;
+    background: radial-gradient(circle at 35% 30%, #e8f7ff, #5b9ddc);
+    box-shadow: 0 0 24px rgba(110, 180, 255, .5);
+  }
+
+  .hint {
+    margin: 18px 0 0;
+    font-size: 13px;
+    color: #829ec4;
+  }
+
+  /* письмо */
+  .letter {
+    padding: 26px 24px;
+    animation: pop .35s cubic-bezier(.2, .9, .3, 1.3);
+  }
+
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(16px) scale(.97); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .to {
+    margin: 0 0 14px;
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: #86b4e8;
+  }
+
+  .to b { font-weight: 700; color: #a8d4ff; }
+
+  .msg {
+    margin: 0;
+    font-family: "Caveat", "Comic Sans MS", cursive;
+    font-size: 25px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #eaf4ff;
+  }
+
+  .sign {
+    margin: 18px 0 0;
+    text-align: right;
+    font-size: 12px;
+    line-height: 1.35;
+    color: #829ec4;
+  }
+
+  .sign b {
+    font-family: "Caveat", "Comic Sans MS", cursive;
+    font-size: 23px;
+    font-weight: 700;
+    color: #a8d4ff;
+  }
+
+  .actions { margin-top: 18px; }
+
+  .under {
+    margin: 12px 0 12px;
+    text-align: center;
+    font-size: 12px;
+    color: #72899f;
+  }
+
+  footer {
+    margin-top: 26px;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: #566b8c;
+  }
+
+  @media (max-width: 420px) {
+    .count { width: 68px; }
+    .count b { font-size: 20px; }
+    .msg { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<div id="garland" aria-hidden="true">
+  <svg viewBox="0 0 1200 80" preserveAspectRatio="none">
+    <path d="M0,4 Q600,64 1200,4" fill="none" stroke="rgba(180,215,255,.22)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <div class="bulbs" id="bulbs"></div>
+</div>
+
+<main>
+
+  <header>
+    <div class="year" id="year">2027</div>
+    <h1>С Новым годом!</h1>
+    <p class="lead">
+      Напиши поздравление близким, получи ссылку и отправь её.
+      Получатель прочитает открытку и сможет написать своё — цепочка будет расти.
+    </p>
+
+    <div class="countdown">
+      <div class="count"><b id="cd-d">0</b><span>дней</span></div>
+      <div class="count"><b id="cd-h">00</b><span>часов</span></div>
+      <div class="count"><b id="cd-m">00</b><span>минут</span></div>
+      <div class="count"><b id="cd-s">00</b><span>секунд</span></div>
+    </div>
+    <p class="cd-cap">до Нового года осталось</p>
+  </header>
+
+  <!-- ГЛАВНАЯ: форма -->
+  <section id="form-view">
+    <form class="card" id="form">
+      <label>Кому
+        <input id="to" maxlength="60" placeholder="Имя" required>
+      </label>
+      <label>От кого
+        <input id="from" maxlength="60" placeholder="Имя" required>
+      </label>
+      <label>Текст поздравления
+        <textarea id="text" maxlength="600" placeholder="Тёплые слова..." required></textarea>
+      </label>
+      <button class="btn-gold" type="submit">Сгенерировать ссылку</button>
+    </form>
+
+    <div class="card result" id="result" hidden>
+      <p class="result-cap">Ссылка готова — отправь её адресату:</p>
+      <input id="link" readonly>
+      <div class="row">
+        <button class="btn-gold" id="copy" type="button">Скопировать</button>
+        <a class="btn-ghost" id="open-link">Открыть</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ОТКРЫТКА -->
+  <section id="card-view" hidden>
+    <button class="envelope" id="envelope" type="button" aria-label="Открыть открытку">
+      <span class="flap"></span>
+      <span class="seal">★</span>
+    </button>
+    <p class="hint">Нажми на конверт, чтобы открыть</p>
+  </section>
+
+  <!-- ПИСЬМО -->
+  <section id="letter-view" hidden>
+    <article class="card letter">
+      <p class="to">Тебе, <b id="l-to"></b></p>
+      <p class="msg" id="l-text"></p>
+      <p class="sign">Обнимает,<br><b id="l-from"></b></p>
+    </article>
+
+    <div class="actions">
+      <a class="btn-gold" id="again">Далее →</a>
+      <p class="under">Напиши своё поздравление и отправь ссылку следующему 🎁</p>
+      <a class="btn-ghost" id="reset">Написать своё с нуля</a>
+    </div>
+  </section>
+
+  <footer>
+    Данные открытки хранятся только в самой ссылке — никуда не отправляются.
+  </footer>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- ссылка и кодирование ---------------- */
+
+  function baseUrl() {
+    var href = location.href.split("#")[0].split("?")[0];
+    if (/^https?:/.test(location.protocol) && href.slice(-11) === "/index.html") {
+      href = href.slice(0, -"index.html".length);
+    }
+    return href;
+  }
+
+  function encodeData(obj) {
+    var bytes = new TextEncoder().encode(JSON.stringify(obj));
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeData(str) {
+    try {
+      var b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var data = JSON.parse(new TextDecoder().decode(bytes));
+      if (!data || typeof data.to !== "string" || typeof data.from !== "string" || typeof data.text !== "string") {
+        return null;
+      }
+      return data;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* ---------------- элементы ---------------- */
+
+  var formView = document.getElementById("form-view");
+  var cardView = document.getElementById("card-view");
+  var letterView = document.getElementById("letter-view");
+
+  var form = document.getElementById("form");
+  var toInput = document.getElementById("to");
+  var fromInput = document.getElementById("from");
+  var textInput = document.getElementById("text");
+
+  var result = document.getElementById("result");
+  var linkInput = document.getElementById("link");
+  var copyBtn = document.getElementById("copy");
+  var openLink = document.getElementById("open-link");
+
+  var envelope = document.getElementById("envelope");
+  var lTo = document.getElementById("l-to");
+  var lText = document.getElementById("l-text");
+  var lFrom = document.getElementById("l-from");
+  var againLink = document.getElementById("again");
+  var resetLink = document.getElementById("reset");
+
+  /* ---------------- год и отсчёт ---------------- */
+
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+
+  var cdD = document.getElementById("cd-d");
+  var cdH = document.getElementById("cd-h");
+  var cdM = document.getElementById("cd-m");
+  var cdS = document.getElementById("cd-s");
+
+  function nextNewYear() {
+    return new Date(new Date().getFullYear() + 1, 0, 1, 0, 0, 0, 0);
+  }
+
+  function tick() {
+    var target = nextNewYear();
+    document.getElementById("year").textContent = target.getFullYear();
+
+    var total = Math.max(0, Math.floor((target - Date.now()) / 1000));
+
+    cdD.textContent = String(Math.floor(total / 86400));
+    cdH.textContent = pad(Math.floor(total % 86400 / 3600));
+    cdM.textContent = pad(Math.floor(total % 3600 / 60));
+    cdS.textContent = pad(total % 60);
+  }
+
+  tick();
+  setInterval(tick, 1000);
+
+  /* ---------------- гирлянда ---------------- */
+
+  (function garland() {
+    var box = document.getElementById("bulbs");
+    var colors = ["#9ad8ff", "#cfe6ff", "#5fb0ff", "#8fe0ff", "#b9d4ff", "#6ec8f0"];
+    var n = Math.max(14, Math.round(window.innerWidth / 70));
+    var html = "";
+
+    for (var i = 0; i < n; i++) {
+      var t = (i + 0.5) / n;
+      var top = 0.875 * (4 + 120 * t * (1 - t));
+      html += '<span class="bulb" style="left:' + (t * 100).toFixed(2) + '%;top:' + top.toFixed(1) +
+              'px;--c:' + colors[i % colors.length] + ';animation-delay:' + (Math.random() * 2).toFixed(2) + 's"></span>';
+    }
+    box.innerHTML = html;
+  })();
+
+  /* ---------------- небо: звёзды и снег ---------------- */
+
+  var canvas = document.getElementById("sky");
+  var ctx = canvas.getContext("2d");
+  var W = 0, H = 0;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var stars = [], flakes = [];
+
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function makeSky() {
+    var starCount = Math.max(60, Math.min(220, Math.round(W * H / 16000)));
+    var flakeCount = Math.max(45, Math.min(200, Math.round(W * H / 13000)));
+
+    stars = [];
+    for (var i = 0; i < starCount; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 0.9 + 0.35,
+        a: Math.random() * 0.55 + 0.25,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 1.2 + 0.5
+      });
+    }
+
+    flakes = [];
+    for (var j = 0; j < flakeCount; j++) {
+      var depth = Math.random();                     /* 0 — далеко, 1 — близко */
+      flakes.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 0.9 + depth * depth * 2.6,
+        vy: 18 + depth * 55,
+        vx: (Math.random() - 0.5) * (6 + depth * 14),
+        a: 0.28 + depth * 0.55,
+        phase: Math.random() * Math.PI * 2,
+        wob: 0.3 + Math.random() * 0.9,
+        sway: 6 + depth * 14
+      });
+    }
+  }
+
+  var lastTime = 0;
+
+  function frame(time) {
+    var dt = Math.min((time - lastTime) / 1000, 0.05);
+    lastTime = time;
+    var t = time / 1000;
+
+    ctx.clearRect(0, 0, W, H);
+
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      var alpha = s.a * (0.55 + 0.45 * Math.sin(t * s.speed + s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(200,225,255," + alpha.toFixed(3) + ")";
+      ctx.fill();
+    }
+
+    for (var k = 0; k < flakes.length; k++) {
+      var f = flakes[k];
+
+      f.y += f.vy * dt;
+      f.phase += dt * f.wob;
+      f.x += (f.vx + Math.sin(f.phase) * f.sway) * dt;
+
+      if (f.y - f.r > H) {
+        f.y = -f.r;
+        f.x = Math.random() * W;
+      }
+      if (f.x < -f.r) f.x = W + f.r;
+      else if (f.x > W + f.r) f.x = -f.r;
+
+      if (f.r > 1.9) {
+        var glow = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 2.4);
+        glow.addColorStop(0, "rgba(226,242,255," + f.a.toFixed(3) + ")");
+        glow.addColorStop(0.5, "rgba(226,242,255," + (f.a * 0.5).toFixed(3) + ")");
+        glow.addColorStop(1, "rgba(226,242,255,0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(226,242,255," + f.a.toFixed(3) + ")";
+        ctx.fill();
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  resize();
+  makeSky();
+  window.addEventListener("resize", function () {
+    resize();
+    makeSky();
+  });
+  requestAnimationFrame(function (t) {
+    lastTime = t;
+    frame(t);
+  });
+
+  /* ---------------- музыка: Jingle Bells (public domain) ---------------- */
+
+  var audioCtx = null;
+  var master = null;
+  var musicOn = false;
+  var playing = false;
+  var loopTimer = null;
+  var unlockBound = false;
+
+  /* частоты нот (C4 = 60) */
+  var NOTES = {
+    60: 261.63, 62: 293.66, 64: 329.63, 65: 349.23,
+    67: 392.00, 69: 440.00, 71: 493.88, 72: 523.25,
+    74: 587.33, 76: 659.25
+  };
+
+  /* последовательность: [нота midi или 0 (пауза), длительность в долях] */
+  var MELODY = [
+    /* Jingle bells, jingle bells, jingle all the way */
+    [64,1],[64,1],[64,1],[0,1],
+    [64,1],[64,1],[64,1],[0,1],
+    [64,1],[67,1],[60,1],[62,1],
+    [64,3],[0,1],
+    /* Oh what fun it is to ride in a one-horse open sleigh */
+    [65,1],[65,1],[65,1],[65,1],
+    [65,1],[64,1],[64,1],[64,1],
+    [64,1],[62,1],[62,1],[64,1],
+    [62,2],[0,1],[67,1],
+    /* Jingle bells, jingle bells, jingle all the way */
+    [64,1],[64,1],[64,1],[0,1],
+    [64,1],[64,1],[64,1],[0,1],
+    [64,1],[67,1],[60,1],[62,1],
+    [64,3],[0,1],
+    /* Oh what fun it is to ride in a one-horse open sleigh */
+    [65,1],[65,1],[65,1],[65,1],
+    [65,1],[64,1],[64,1],[64,1],
+    [67,1],[67,1],[65,1],[62,1],
+    [60,4]
+  ];
+
+  var BEAT = 0.42;   /* секунд на долю — чуть быстрее */
+
+  function melodyLength() {
+    var total = 0;
+    for (var i = 0; i < MELODY.length; i++) total += MELODY[i][1];
+    return total * BEAT;
+  }
+
+  function playNote(freq, startTime, duration) {
+    if (!freq) return;
+
+    /* основной тон — «колокольчик» */
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = freq;
+
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(0.16, startTime + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.95 + 0.35);
+
+    osc.connect(gain).connect(master);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.5);
+
+    /* тихий обертон октавой выше — стеклянное звучание */
+    var osc2 = audioCtx.createOscillator();
+    var gain2 = audioCtx.createGain();
+    osc2.type = "sine";
+    osc2.frequency.value = freq * 2;
+
+    gain2.gain.setValueAtTime(0, startTime);
+    gain2.gain.linearRampToValueAtTime(0.05, startTime + 0.01);
+    gain2.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.45);
+
+    osc2.connect(gain2).connect(master);
+    osc2.start(startTime);
+    osc2.stop(startTime + 0.6);
+  }
+
+  function scheduleLoop() {
+    var t = audioCtx.currentTime + 0.12;
+    for (var i = 0; i < MELODY.length; i++) {
+      var midi = MELODY[i][0];
+      var beats = MELODY[i][1];
+      if (midi) playNote(NOTES[midi], t, beats * BEAT);
+      t += beats * BEAT;
+    }
+  }
+
+  function ensureCtx() {
+    if (audioCtx) return audioCtx;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    audioCtx = new Ctx();
+    master = audioCtx.createGain();
+    master.gain.value = 1;
+    master.connect(audioCtx.destination);
+    return audioCtx;
+  }
+
+  function beginPlayback() {
+    if (!musicOn || playing || !audioCtx || audioCtx.state !== "running") return;
+    playing = true;
+
+    if (master) {
+      try {
+        master.gain.cancelScheduledValues(audioCtx.currentTime);
+        master.gain.setValueAtTime(1, audioCtx.currentTime);
+      } catch (e) {}
+    }
+
+    scheduleLoop();
+    loopTimer = setInterval(function () {
+      if (musicOn && audioCtx && audioCtx.state === "running") scheduleLoop();
+    }, melodyLength() * 1000);
+  }
+
+  /* браузеры не дают звук до клика — ждём первое касание */
+  function listenUnlock() {
+    if (unlockBound) return;
+    unlockBound = true;
+    ["pointerdown", "mousedown", "touchstart", "keydown"].forEach(function (ev) {
+      window.addEventListener(ev, function onGesture() {
+        window.removeEventListener(ev, onGesture);
+        if (!musicOn || !audioCtx) return;
+        var p = audioCtx.resume();
+        if (p && p.then) p.then(beginPlayback, function () {}); else beginPlayback();
+      }, { passive: true });
+    });
+  }
+
+  function startMusic() {
+    if (musicOn) return;
+    if (!ensureCtx()) return;
+    musicOn = true;
+
+    if (audioCtx.state === "running") {
+      beginPlayback();
+      return;
+    }
+    var p = audioCtx.resume();
+    if (p && p.then) p.then(beginPlayback, function () {}); else beginPlayback();
+    listenUnlock();
+  }
+
+  /* ---------------- виды ---------------- */
+
+  function show(view) {
+    formView.hidden = view !== "form";
+    cardView.hidden = view !== "card";
+    letterView.hidden = view !== "letter";
+  }
+
+  function readHash() {
+    if (location.hash.indexOf("#d=") !== 0) return null;
+    return decodeData(location.hash.slice(3));
+  }
+
+  function openCard() {
+    var data = readHash();
+    if (!data) {
+      show("form");
+      return;
+    }
+
+    lTo.textContent = data.to;
+    lText.textContent = data.text;
+    lFrom.textContent = data.from;
+
+    againLink.href = baseUrl() + "?from=" + encodeURIComponent(data.to);
+    resetLink.href = baseUrl();
+
+    show("card");
+
+    /* открыли поздравление — запускаем мелодию */
+    startMusic();
+  }
+
+  envelope.addEventListener("click", function () {
+    show("letter");
+  });
+
+  /* ---------------- форма ---------------- */
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    var to = toInput.value.trim();
+    var from = fromInput.value.trim();
+    var text = textInput.value.trim();
+    if (!to || !from || !text) return;
+
+    var url = baseUrl() + "#d=" + encodeData({ to: to, from: from, text: text });
+
+    linkInput.value = url;
+    openLink.href = url;
+    result.hidden = false;
+    linkInput.focus();
+    linkInput.select();
+  });
+
+  copyBtn.addEventListener("click", function () {
+    var url = linkInput.value;
+    if (!url) return;
+
+    function done() {
+      copyBtn.textContent = "Скопировано ✓";
+      setTimeout(function () { copyBtn.textContent = "Скопировать"; }, 1600);
+    }
+
+    function fallback() {
+      linkInput.focus();
+      linkInput.select();
+      try { document.execCommand("copy"); } catch (err) {}
+      done();
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  /* ---------------- запуск ---------------- */
+
+  if (location.hash.indexOf("#d=") === 0) {
+    openCard();
+    /* если перешли по ссылке кликом — браузер обычно разрешает звук сразу */
+    if (navigator.userActivation && navigator.userActivation.hasBeenActive) startMusic();
+  } else {
+    var pre = new URLSearchParams(location.search).get("from");
+    if (pre) {
+      fromInput.value = pre.slice(0, 60);
+      history.replaceState(null, "", location.pathname);
+    }
+    show("form");
+  }
+
+  window.addEventListener("hashchange", openCard);
+})();
+</script>
+</body>
+</html>
